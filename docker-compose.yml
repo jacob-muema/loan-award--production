@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: loan-award-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_USER: loan_user
+      MYSQL_PASSWORD: loan_password
+      MYSQL_DATABASE: loan_award_db
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - '3307:3306'
+    volumes:
+      - loan_award_mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'loan_user', '-ploan_password']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  loan_award_mysqldata:
