@@ -1,6 +1,8 @@
 import './load-env';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import * as express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
 import { AppModule } from './app.module';
@@ -31,9 +33,32 @@ async function bootstrap() {
     }),
   );
 
+  app.setGlobalPrefix('api');
+
+  const clientDistDir = path.resolve(
+    process.env.CLIENT_DIST_DIR ||
+      path.resolve(__dirname, '..', '..', 'client', 'dist'),
+  );
+  const indexHtmlPath = path.join(clientDistDir, 'index.html');
+
+  if (fs.existsSync(indexHtmlPath)) {
+    app.use(express.static(clientDistDir));
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (
+        req.method !== 'GET' ||
+        req.path === '/api' ||
+        req.path.startsWith('/api/') ||
+        req.path.startsWith('/assets/')
+      ) {
+        return next();
+      }
+      return res.sendFile(indexHtmlPath);
+    });
+  }
+
   const port = Number(process.env.PORT) || 3000;
   await app.listen(port);
-  console.log(`Loan Award API running on http://localhost:${port}`);
+  console.log(`Loan Award API running on http://localhost:${port}/api`);
 }
 
 bootstrap();
