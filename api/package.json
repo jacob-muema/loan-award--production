@@ -11,7 +11,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node app.js",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

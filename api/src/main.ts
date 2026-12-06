@@ -35,9 +35,17 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  const clientDistCandidates = [
+    process.env.CLIENT_DIST_DIR,
+    path.resolve(__dirname, '..', '..', 'client', 'dist'),
+    path.resolve(__dirname, '..', '..', '..', 'client', 'dist'),
+    path.resolve(process.cwd(), '..', 'client', 'dist'),
+  ].filter((candidate): candidate is string => Boolean(candidate));
+
   const clientDistDir = path.resolve(
-    process.env.CLIENT_DIST_DIR ||
-      path.resolve(__dirname, '..', '..', 'client', 'dist'),
+    clientDistCandidates.find((dir) =>
+      fs.existsSync(path.join(dir, 'index.html')),
+    ) || clientDistCandidates[0],
   );
   const indexHtmlPath = path.join(clientDistDir, 'index.html');
 
